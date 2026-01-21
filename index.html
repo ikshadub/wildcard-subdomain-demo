@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Tenant Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        h1 { margin-top: 0; }
+        .tenant-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .tenant-name {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 Multi-Tenant Healthcare SaaS Demo</h1>
+        
+        <div class="tenant-info">
+            <div>Current Tenant:</div>
+            <div class="tenant-name" id="tenantName">Loading...</div>
+            <div style="margin-top: 10px;">
+                <strong>Full URL:</strong> <code id="fullUrl"></code>
+            </div>
+        </div>
+
+        <h2>How This Works:</h2>
+        <ol>
+            <li>Each hospital gets their own subdomain (e.g., <code>hospital-a.yourdomain.com</code>)</li>
+            <li>All subdomains point to the same app</li>
+            <li>JavaScript reads the subdomain and customizes content</li>
+            <li>No limit on number of tenants!</li>
+        </ol>
+
+        <h2>Try These URLs:</h2>
+        <ul>
+            <li><code>hospital-a.test.ikshadub.people.aws.dev</code></li>
+            <li><code>clinic-b.test.ikshadub.people.aws.dev</code></li>
+            <li><code>medical-center-c.test.ikshadub.people.aws.dev</code></li>
+        </ul>
+
+        <div style="margin-top: 30px; padding: 15px; background: rgba(255, 255, 255, 0.1); border-radius: 5px;">
+            <strong>💡 In a real app, you would:</strong>
+            <ul>
+                <li>Query your database using the tenant name</li>
+                <li>Load tenant-specific branding/logo</li>
+                <li>Filter data to show only that tenant's records</li>
+                <li>Apply tenant-specific configurations</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Extract subdomain from current URL
+        function getTenantFromSubdomain() {
+            const hostname = window.location.hostname;
+            const parts = hostname.split('.');
+            
+            // If it's a subdomain (more than 2 parts), return the first part
+            if (parts.length > 2) {
+                return parts[0];
+            }
+            
+            return 'default';
+        }
+
+        // Get tenant info
+        const tenant = getTenantFromSubdomain();
+        
+        // Display tenant information
+        document.getElementById('tenantName').textContent = tenant.toUpperCase();
+        document.getElementById('fullUrl').textContent = window.location.href;
+
+        // In a real app, you'd do something like:
+        // fetch(`/api/tenant/${tenant}/config`)
+        //     .then(res => res.json())
+        //     .then(config => {
+        //         // Apply tenant-specific settings
+        //         document.title = config.name;
+        //         // Load tenant logo, colors, etc.
+        //     });
+    </script>
+</body>
+</html>

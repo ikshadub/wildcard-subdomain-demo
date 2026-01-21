@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .tenant-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .patient-list {
+            list-style: none;
+        }
+
+        .patient-list li {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .patient-list li:last-child {
+            border-bottom: none;
+        }
+
+        .status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.active { background: #d4edda; color: #155724; }
+        .status.pending { background: #fff3cd; color: #856404; }
+
+        .code-example {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .highlight { color: #f39c12; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🏥 HealthCare Portal</div>
+        <div class="tenant-badge" id="tenantBadge">Loading...</div>
+    </div>
+
+    <div class="container">
+        <h1 id="welcomeMessage">Welcome to Your Healthcare Dashboard</h1>
+        
+        <div class="info-box">
+            <strong>🔒 HIPAA Compliant Multi-Tenant Architecture</strong><br>
+            This page demonstrates how each tenant (hospital/clinic) sees only their own data based on the subdomain.
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <h3>📊 Statistics</h3>
+                <div>Total Patients</div>
+                <div class="stat" id="patientCount">0</div>
+                <div style="color: #7f8c8d; font-size: 14px;">Active this month</div>
+            </div>
+
+            <div class="card">
+                <h3>👥 Recent Patients</h3>
+                <ul class="patient-list" id="patientList">
+                    <li>Loading...</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>⚙️ Tenant Configuration</h3>
+                <div style="margin-top: 15px;">
+                    <div><strong>Tenant ID:</strong> <span id="tenantId"></span></div>
+                    <div style="margin-top: 8px;"><strong>Region:</strong> <span id="region"></span></div>
+                    <div style="margin-top: 8px;"><strong>Subdomain:</strong> <span id="subdomain"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 30px;">
+            <h3>💻 How This Works (Backend Code)</h3>
+            <p style="margin-bottom: 15px;">Here's how your backend would handle tenant isolation:</p>
+            
+            <div class="code-example">
+<span class="highlight">// Middleware to extract tenant from subdomain</span>
+app.use((req, res, next) => {
+  const hostname = req.hostname;
+  const tenant = hostname.split('.')[0];
+  req.tenant = tenant;
+  next();
+});
+
+<span class="highlight">// API endpoint with tenant isolation</span>
+app.get('/api/patients', async (req, res) => {
+  const patients = await db.patients.find({
+    <span class="highlight">tenantId: req.tenant</span>  // ← Key security feature
+  });
+  res.json(patients);
+});
+
+<span class="highlight">// Database query always includes tenant filter</span>
+SELECT * FROM patients 
+WHERE tenant_id = '<span id="currentTenant"></span>'
+AND status = 'active';
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulated tenant database
+        const tenantData = {
+            'hospital-a': {
+                name: 'St. Mary\'s Hospital',
+                region: 'Northeast',
+                patientCount: 1247,
+                patients: [
+                    { name: 'John Doe', status: 'active' },
+                    { name: 'Jane Smith', status: 'active' },
+                    { name: 'Bob Johnson', status: 'pending' }
+                ]
+            },
+            'clinic-b': {
+                name: 'Riverside Clinic',
+                region: 'Midwest',
+                patientCount: 523,
+                patients: [
+                    { name: 'Alice Williams', status: 'active' },
+                    { name: 'Charlie Brown', status: 'active' },
+                    { name: 'Diana Prince', status: 'pending' }
+                ]
+            },
+            'medical-center-c': {
+                name: 'Central Medical Center',
+                region: 'West Coast',
+                patientCount: 2891,
+                patients: [
+                    { name: 'Eve Anderson', status: 'active' },
+                    { name: 'Frank Miller', status: 'active' },
+                    { name: 'Grace Lee', status: 'active' }
+                ]
+            },
+            'default': {
+                name: 'Demo Healthcare Facility',
+                region: 'Demo Region',
+                patientCount: 100,
+                patients: [
+                    { name: 'Demo Patient 1', status: 'active' },
+                    { name: 'Demo Patient 2', status: 'active' }
+                ]
+            }
+        };
+
+        // Extract tenant from subdomain
+        function getTenantFromSubdomain() {
+            const hostname = window.location.hostname;
+            const parts = hostname.split('.');
+            
+            if (parts.length > 2) {
+                return parts[0];
+            }
+            
+            return 'default';
+        }
+
+        // Load tenant-specific data
+        function loadTenantData() {
+            const tenant = getTenantFromSubdomain();
+            const data = tenantData[tenant] || tenantData['default'];
+
+            // Update UI with tenant-specific data
+            document.getElementById('tenantBadge').textContent = data.name;
+            document.getElementById('welcomeMessage').textContent = `Welcome to ${data.name}`;
+            document.getElementById('patientCount').textContent = data.patientCount;
+            document.getElementById('tenantId').textContent = tenant;
+            document.getElementById('region').textContent = data.region;
+            document.getElementById('subdomain').textContent = window.location.hostname;
+            document.getElementById('currentTenant').textContent = tenant;
+
+            // Populate patient list
+            const patientList = document.getElementById('patientList');
+            patientList.innerHTML = data.patients.map(patient => `
+                <li>
+                    <span>${patient.name}</span>
+                    <span class="status ${patient.status}">${patient.status}</span>
+                </li>
+            `).join('');
+
+            // Update page title
+            document.title = `${data.name} - Healthcare Portal`;
+        }
+
+        // Load data on page load
+        loadTenantData();
+
+        // In a real application, you would:
+        // 1. Make API calls with authentication
+        // 2. Backend validates tenant access
+        // 3. Database queries include tenant filter
+        // 4. All data is encrypted at rest
+        // 5. Audit logs track all tenant access
+    </script>
+</body>
+</html>
